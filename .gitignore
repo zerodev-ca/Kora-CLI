@@ -3,3 +3,12 @@ dist/
 bun.lock
 .DS_Store
 .idea/
+
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.agent/
+.agents/
+.claude/
+.gemini/
+*.md.bak-*
