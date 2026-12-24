@@ -17,7 +17,7 @@ export class CheckCommands {
         return {
             title: "Test like your product does",
             rows: [
-                ["kora validate --key KEY [--product P] [--fingerprint ID]", "Exit 0 valid, 1 rejected, 2 unreachable"],
+                ["kora validate --key KEY [--product P] [--fingerprint ID] [--version V]", "Exit 0 valid, 1 rejected, 2 unreachable"],
                 ["kora activate --key KEY [--product P] [--fingerprint ID]", "Take a seat for this machine, then validate"],
                 ["kora deactivate --key KEY [--fingerprint ID]", "Free this machine's seat"],
                 ["kora verify-offline --file FILE [--public-key FILE]", "Check a signed license file with no network"],
@@ -74,7 +74,7 @@ export class CheckCommands {
     }
 
     body(flags) {
-        return { license_key: flags.key, hwid: flags.fingerprint ? flags.fingerprint : this.fingerprint(), ...(flags.product ? { product_name: flags.product } : {}) };
+        return { license_key: flags.key, hwid: flags.fingerprint ? flags.fingerprint : this.fingerprint(), ...(flags.product ? { product_name: flags.product } : {}), ...(flags.version ? { version: flags.version } : {}) };
     }
 
     async validate(name, flags) {

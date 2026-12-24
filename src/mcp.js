@@ -18,7 +18,7 @@ export class Mcp {
             { name: "block_customer", description: "Block or unblock a customer. Blocked customers fail validation on every license.", inputSchema: { type: "object", properties: { customer: { type: "string", description: "Id, email or Discord id" }, blocked: { type: "boolean" } }, required: ["customer", "blocked"] } },
             { name: "list_access_rules", description: "List IP, device and country block or exclude rules.", inputSchema: { type: "object", properties: {} } },
             { name: "add_access_rule", description: "Block or exclude an IP or CIDR range, a device id or a two-letter country.", inputSchema: { type: "object", properties: { type: { type: "string", enum: ["ip", "device", "country"] }, value: { type: "string" }, mode: { type: "string", enum: ["block", "exclude"] }, note: { type: "string" } }, required: ["type", "value"] } },
-            { name: "validate_license", description: "Validate a key exactly like a product would, without taking a seat.", inputSchema: { type: "object", properties: { key: { type: "string" }, product: { type: "string" }, hwid: { type: "string" } }, required: ["key"] } },
+            { name: "validate_license", description: "Validate a key exactly like a product would, without taking a seat.", inputSchema: { type: "object", properties: { key: { type: "string" }, product: { type: "string" }, hwid: { type: "string" }, version: { type: "string" } }, required: ["key"] } },
             { name: "sdk_snippet", description: "Code that adds a Kora license check to a project, with this server's address filled in.", inputSchema: { type: "object", properties: { language: { type: "string", enum: this.snippets.languages() }, product: { type: "string" } }, required: ["language", "product"] } }
         ];
     }
@@ -115,7 +115,7 @@ export class Mcp {
             case "add_access_rule":
                 return (await client.call("POST", "/rules", { mode: "block", ...input })).rule;
             case "validate_license":
-                return (await client.send("POST", "/licenses/validate", { license_key: input.key, ...(input.product ? { product_name: input.product } : {}), ...(input.hwid ? { hwid: input.hwid } : {}) })).data;
+                return (await client.send("POST", "/licenses/validate", { license_key: input.key, ...(input.product ? { product_name: input.product } : {}), ...(input.hwid ? { hwid: input.hwid } : {}), ...(input.version ? { version: input.version } : {}) })).data;
             case "sdk_snippet":
                 return this.snippets.get(input.language, client.url, input.product);
             default:
