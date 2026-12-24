@@ -15,7 +15,7 @@ import { Mcp } from "./mcp.js";
 
 export class Cli {
     constructor() {
-        this.version = "1.2.0";
+        this.version = "1.3.0";
         this.accounts = new Accounts();
         this.commands = [new AccountCommands(this), new LicenseCommands(this), new ProductCommands(this), new PolicyCommands(this), new CustomerCommands(this), new RuleCommands(this), new StoreCommands(this), new CheckCommands(this)];
     }
