@@ -23,7 +23,7 @@ export class Cli {
 
     parse(argv) {
         const strings = ["url", "token", "name", "account", "status", "product", "customer", "email", "search", "limit", "key", "expires", "output", "file", "public-key", "fingerprint", "hwid", "version", "price", "currency", "duration", "unit", "description", "policy", "machines", "type", "value", "mode", "note", "store"];
-        const booleans = ["json", "yes", "help", "reveal", "token-stdin", "all", "force"];
+        const booleans = ["json", "yes", "help", "reveal", "token-stdin", "all", "force", "hidden"];
         const { values, positionals } = parseArgs({
             args: argv,
             strict: false,
