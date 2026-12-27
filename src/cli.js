@@ -10,6 +10,7 @@ import { PolicyCommands } from "./commands/policies.js";
 import { CustomerCommands } from "./commands/customers.js";
 import { RuleCommands } from "./commands/rules.js";
 import { StoreCommands } from "./commands/stores.js";
+import { TraceCommands } from "./commands/trace.js";
 import { CheckCommands } from "./commands/check.js";
 import { Mcp } from "./mcp.js";
 
@@ -17,7 +18,7 @@ export class Cli {
     constructor() {
         this.version = "1.3.0";
         this.accounts = new Accounts();
-        this.commands = [new AccountCommands(this), new LicenseCommands(this), new ProductCommands(this), new PolicyCommands(this), new CustomerCommands(this), new RuleCommands(this), new StoreCommands(this), new CheckCommands(this)];
+        this.commands = [new AccountCommands(this), new LicenseCommands(this), new ProductCommands(this), new PolicyCommands(this), new CustomerCommands(this), new RuleCommands(this), new StoreCommands(this), new TraceCommands(this), new CheckCommands(this)];
     }
 
     parse(argv) {

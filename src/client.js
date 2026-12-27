@@ -27,6 +27,22 @@ export class Client {
         return { status: response.status, text, data, signature: response.headers.get("x-kora-signature") };
     }
 
+    async upload(path, content) {
+        const response = await fetch(`${this.url}/api/v1${path}`, {
+            method: "POST",
+            headers: { "content-type": "application/octet-stream", ...(this.token ? { authorization: `Bearer ${this.token}` } : {}) },
+            body: content,
+            signal: AbortSignal.timeout(300000)
+        }).catch(error => {
+            throw new KoraError(`Could not reach ${this.url}: ${error.cause ? error.cause.message : error.message}`, 0, 2);
+        });
+        const data = Buffer.from(await response.arrayBuffer());
+        if (response.ok) return { data, headers: response.headers };
+        const text = data.toString("utf8");
+        const reply = text.startsWith("{") ? JSON.parse(text) : {};
+        throw new KoraError(reply.error ? reply.error : `Kora answered with status ${response.status}`, response.status, response.status >= 500 ? 2 : 1);
+    }
+
     async call(method, path, body) {
         const reply = await this.send(method, path, body);
         if (reply.status === 401) throw new KoraError("This token was refused. Run kora login again.", 401);
