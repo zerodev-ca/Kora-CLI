@@ -77,10 +77,15 @@ export class CheckCommands {
         return { license_key: flags.key, hwid: flags.fingerprint ? flags.fingerprint : this.fingerprint(), ...(flags.product ? { product_name: flags.product } : {}), ...(flags.version ? { version: flags.version } : {}) };
     }
 
+    async answer(path, flags, field) {
+        const reply = await this.client().send("POST", path, this.body(flags));
+        if (reply.data === null || typeof reply.data[field] !== "boolean" || typeof reply.data.code !== "string") throw new KoraError(reply.data !== null && reply.data.error ? reply.data.error : `Kora answered with status ${reply.status}`, reply.status, 2);
+        return reply.data;
+    }
+
     async validate(name, flags) {
         if (!flags.key) throw new KoraError("Pass --key.", 0);
-        const reply = await this.client().send("POST", `/licenses/${name}`, this.body(flags), { auth: true });
-        const result = reply.data;
+        const result = await this.answer(`/licenses/${name}`, flags, "valid");
         if (this.cli.out.json) this.cli.out.data(result);
         if (!this.cli.out.json) this.cli.out.print(`${this.cli.out.badge(result.valid ? "VALID" : String(result.code).toUpperCase(), result.valid)} ${result.message}`);
         if (!result.valid) process.exitCode = 1;
@@ -88,7 +93,7 @@ export class CheckCommands {
 
     async deactivate(flags) {
         if (!flags.key) throw new KoraError("Pass --key.", 0);
-        const result = (await this.client().send("POST", "/licenses/deactivate", this.body(flags))).data;
+        const result = await this.answer("/licenses/deactivate", flags, "success");
         if (this.cli.out.json) this.cli.out.data(result);
         if (!this.cli.out.json) this.cli.out.print(`${this.cli.out.badge(result.success ? "RELEASED" : String(result.code).toUpperCase(), result.success)} ${result.message}`);
         if (!result.success) process.exitCode = 1;
@@ -113,7 +118,7 @@ export class CheckCommands {
         const text = Buffer.from(payload, "base64url").toString("utf8");
         const authentic = verify(null, Buffer.from(text, "utf8"), createPublicKey(await this.key(flags)), Buffer.from(signature, "base64url"));
         const license = authentic ? JSON.parse(text) : null;
-        const problem = !authentic ? "signature does not match" : (Date.parse(license.refresh_after) < Date.now() ? "needs a refresh online" : (license.expires_at && Date.parse(license.expires_at) < Date.now() ? "expired" : ""));
+        const problem = !authentic ? "signature does not match" : (!(Date.parse(license.refresh_after) >= Date.now()) ? "needs a refresh online" : (license.expires_at !== null && !(Date.parse(license.expires_at) >= Date.now()) ? "expired" : ""));
         if (this.cli.out.json) this.cli.out.data({ valid: problem === "", problem: problem ? problem : null, license });
         if (!this.cli.out.json && problem) this.cli.out.print(`${this.cli.out.badge("INVALID", false)} ${problem}`);
         if (!this.cli.out.json && !problem) {
