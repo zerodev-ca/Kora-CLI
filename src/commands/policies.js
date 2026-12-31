@@ -36,7 +36,7 @@ export class PolicyCommands {
     async list(flags) {
         const client = this.cli.client();
         const product = flags.product ? await this.cli.commands.find(entry => entry.names().includes("licenses")).product(flags.product) : null;
-        const rows = (await client.call("GET", `/policies${client.query({ product_id: product ? product.id : undefined, search: flags.search, limit: flags.limit ? flags.limit : 100 })}`)).policies;
+        const { total, policies: rows } = await client.call("GET", `/policies${client.query({ product_id: product ? product.id : undefined, search: flags.search, limit: flags.limit ? flags.limit : 100 })}`);
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Id", get: row => this.cli.out.dim(row.id) },
@@ -47,7 +47,7 @@ export class PolicyCommands {
             { label: "Duration", get: row => row.duration > 0 ? `${row.duration} ${row.duration_unit}` : this.cli.out.dim("lifetime") },
             { label: "Licenses", get: row => row.licenses }
         ]);
-        this.cli.out.count(rows.length, rows.length, "policies");
+        this.cli.out.count(rows.length, total, "policies");
     }
 
     async create(name, flags) {

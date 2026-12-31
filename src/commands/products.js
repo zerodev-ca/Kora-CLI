@@ -37,7 +37,7 @@ export class ProductCommands {
 
     async list(flags) {
         const client = this.cli.client();
-        const rows = (await client.call("GET", `/products${client.query({ search: flags.search, limit: flags.limit ? flags.limit : 100 })}`)).products;
+        const { total, products: rows } = await client.call("GET", `/products${client.query({ search: flags.search, limit: flags.limit ? flags.limit : 100 })}`);
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Id", get: row => this.cli.out.dim(row.id) },
@@ -46,7 +46,7 @@ export class ProductCommands {
             { label: "Duration", get: row => row.duration > 0 ? `${row.duration} ${row.duration_unit}` : this.cli.out.dim("lifetime") },
             { label: "Status", get: row => this.cli.out.tone(row.active === false ? "disabled" : "enabled") }
         ]);
-        this.cli.out.count(rows.length, rows.length, "products");
+        this.cli.out.count(rows.length, total, "products");
     }
 
     async create(name, flags) {

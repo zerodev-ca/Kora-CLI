@@ -25,7 +25,7 @@ export class StoreCommands {
     }
 
     async stores() {
-        const rows = (await this.cli.client().call("GET", "/stores?limit=200")).stores;
+        const { total, stores: rows } = await this.cli.client().call("GET", "/stores?limit=200");
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Id", get: row => this.cli.out.dim(row.id) },
@@ -35,12 +35,12 @@ export class StoreCommands {
             { label: "Webhook URL", get: row => this.cli.out.cyan(row.hook_url) },
             { label: "Redeem page", get: row => row.redeem_url ? this.cli.out.cyan(row.redeem_url) : null }
         ]);
-        this.cli.out.count(rows.length, rows.length, "stores");
+        this.cli.out.count(rows.length, total, "stores");
     }
 
     async purchases(flags) {
         const client = this.cli.client();
-        const rows = (await client.call("GET", `/stores/purchases${client.query({ status: flags.status, search: flags.search, limit: flags.limit ? flags.limit : 50 })}`)).purchases;
+        const { total, purchases: rows } = await client.call("GET", `/stores/purchases${client.query({ status: flags.status, search: flags.search, limit: flags.limit ? flags.limit : 50 })}`);
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Order", get: row => this.cli.out.bold(row.order_id) },
@@ -50,6 +50,6 @@ export class StoreCommands {
             { label: "Status", get: row => this.cli.out.tone(row.status) },
             { label: "Purchased", get: row => this.cli.out.ago(row.created_at) }
         ]);
-        this.cli.out.count(rows.length, rows.length, "purchases");
+        this.cli.out.count(rows.length, total, "purchases");
     }
 }

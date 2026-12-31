@@ -37,7 +37,7 @@ export class RuleCommands {
 
     async list(flags) {
         const client = this.cli.client();
-        const rows = (await client.call("GET", `/rules${client.query({ mode: flags.mode, type: flags.type, limit: 200 })}`)).rules;
+        const { total, rules: rows } = await client.call("GET", `/rules${client.query({ mode: flags.mode, type: flags.type, limit: 200 })}`);
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Id", get: row => this.cli.out.dim(row.id) },
@@ -48,7 +48,7 @@ export class RuleCommands {
             { label: "Blocked", get: row => row.hits },
             { label: "Note", get: row => row.note }
         ]);
-        this.cli.out.count(rows.length, rows.length, "rules");
+        this.cli.out.count(rows.length, total, "rules");
     }
 
     async add(flags) {

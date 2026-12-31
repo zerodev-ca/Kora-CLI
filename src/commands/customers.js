@@ -45,7 +45,7 @@ export class CustomerCommands {
 
     async list(flags) {
         const client = this.cli.client();
-        const rows = (await client.call("GET", `/customers${client.query({ search: flags.search, limit: flags.limit ? flags.limit : 50 })}`)).customers;
+        const { total, customers: rows } = await client.call("GET", `/customers${client.query({ search: flags.search, limit: flags.limit ? flags.limit : 50 })}`);
         if (this.cli.out.json) return this.cli.out.data(rows);
         this.cli.out.table(rows, [
             { label: "Id", get: row => this.cli.out.dim(row.id) },
@@ -54,7 +54,7 @@ export class CustomerCommands {
             { label: "Discord", get: row => row.discord_id },
             { label: "Status", get: row => this.cli.out.tone(row.blocked === true ? "blocked" : "active") }
         ]);
-        this.cli.out.count(rows.length, rows.length, "customers");
+        this.cli.out.count(rows.length, total, "customers");
     }
 
     async find(reference) {
